@@ -1,0 +1,17 @@
+{
+  "android": {
+    "platformName": "Android",
+    "appium:automationName": "UiAutomator2",
+    "appium:deviceName": "RMX3081",
+    "appium:udid": "8e0e0987",
+    "appium:noReset": true,
+    "appium:autoGrantPermissions": true,
+    "appium:newCommandTimeout": 180,
+    "appium:ignoreHiddenApiPolicyError": true,
+    "appium:appPackage": "org.telegram.messenger",
+    "appium:appActivity": ".DefaultIcon",
+    "appium:forceAppLaunch": true
+  },
+  "ios": {},
+  "general": {}
+}

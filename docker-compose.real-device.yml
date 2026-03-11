@@ -1,0 +1,48 @@
+services:
+  appium:
+    image: ${APPIUM_IMAGE:-appium/appium:v3.2.0-p0}
+    container_name: mobile-mcp-test-appium
+    user: "0:0"
+    restart: unless-stopped
+    network_mode: bridge
+    ports:
+      - "127.0.0.1:4723:4723"
+    # Raw USB access is still required for reproducible adb over cable without granting full container privilege.
+    device_cgroup_rules:
+      - "c 189:* rmw"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - |
+          const http = require('http');
+          const req = http.get('http://127.0.0.1:4723/status', (res) => {
+            let body = '';
+            res.on('data', (chunk) => {
+              body += chunk;
+            });
+            res.on('end', () => {
+              try {
+                const payload = JSON.parse(body);
+                process.exit(payload?.value?.ready === true ? 0 : 1);
+              } catch (error) {
+                process.exit(1);
+              }
+            });
+          });
+          req.on('error', () => process.exit(1));
+          req.setTimeout(2000, () => {
+            req.destroy();
+            process.exit(1);
+          });
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    environment:
+      ADB_VENDOR_KEYS: /root/.android
+      APPIUM_HOME: /home/androidusr/.appium
+    volumes:
+      - /dev/bus/usb:/dev/bus/usb
+      - ${HOME}/.android:/root/.android
